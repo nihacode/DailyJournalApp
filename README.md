@@ -1,0 +1,2 @@
+# DailyJournalApp
+A university project!
