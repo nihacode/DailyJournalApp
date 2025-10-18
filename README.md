@@ -1,8 +1,5 @@
 # VibeNote 📓✨
 
-![VibeNote Banner](https://via.placeholder.com/800x200/8A2BE2/FFFFFF?text=VibeNote+-+Your+Daily+Journal+with+Vibes)  
-*(Replace with a custom banner image for extra flair!)*
-
 > **Aesthetic Daily Journal App built with Java Swing**  
 > Capture your thoughts, moods, and moments in style. Secure, customizable, and beautifully designed with pastel vibes. 💜💙💛
 
@@ -94,8 +91,6 @@ DailyJournalApp/  (or VibeNote/)
 
 ---
 
----
-
 ## 🔧 **Troubleshooting**
 - **Compilation Errors**: Check package/folder match. Run `javac` from root.
 - **No GUI**: Ensure Java on desktop (not headless). Nimbus may fail – code falls back gracefully.
@@ -104,10 +99,6 @@ DailyJournalApp/  (or VibeNote/)
 - **VS Code Issues**: Clean workspace (Ctrl+Shift+P → "Java: Clean Workspace") and reload.
 
 **Common Fix**: `java -version` → Update if <8.
-
----
-
----
 
 ---
 
