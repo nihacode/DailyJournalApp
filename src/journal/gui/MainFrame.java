@@ -9,21 +9,25 @@ import javax.swing.event.DocumentListener;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
+import java.util.List;  // Added for List<JournalEntry>
 
 /**
  * Main application frame with entry list, new/edit/delete buttons, and search bar.
+ * Aesthetic updates: Pastel purple background, pastel blue buttons, pastel yellow entry shades.
  */
 public class MainFrame extends JFrame {
     private JList<JournalEntry> entryList;
     private DefaultListModel<JournalEntry> listModel;
-    private DefaultListModel<JournalEntry> fullListModel;  // NEW: Holds all entries for filtering
+    private DefaultListModel<JournalEntry> fullListModel;  // Holds all entries for filtering
     private FileHandler fileHandler = new FileHandler();
     private JButton newButton, editButton, deleteButton;
-    private JTextField searchField;  // NEW: Search input
-    private JButton clearSearchButton;  // NEW: Clear search
+    private JTextField searchField;  // Search input
+    private JButton clearSearchButton;  // Clear search
+
+    // Aesthetic Colors
+    private static final Color PASTEL_PURPLE = Color.decode("#E6E6FA");  // Lavender for background
+    private static final Color PASTEL_BLUE = Color.decode("#B0E0E6");     // Powder Blue for buttons
+    private static final Color PASTEL_YELLOW = Color.decode("#FFFFE0");   // Light Yellow for entries
 
     public MainFrame() {
         setTitle("Daily Journal App");
@@ -31,7 +35,7 @@ public class MainFrame extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        // Set Nimbus look and feel for aesthetics
+        // Set Nimbus look and feel for aesthetics (optional, but enhances)
         try {
             UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
         } catch (Exception e) {
@@ -39,8 +43,12 @@ public class MainFrame extends JFrame {
         }
         SwingUtilities.updateComponentTreeUI(this);
 
-        // NEW: Search panel at top
+        // Set main background to pastel purple
+        getContentPane().setBackground(PASTEL_PURPLE);
+
+        // Search panel at top
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        searchPanel.setBackground(PASTEL_PURPLE);
         searchPanel.add(new JLabel("Search by Title: "));
         searchField = new JTextField(20);
         clearSearchButton = new JButton("Clear");
@@ -48,8 +56,15 @@ public class MainFrame extends JFrame {
         searchPanel.add(clearSearchButton);
         searchPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
+        // Style search field
+        searchField.setBackground(Color.WHITE);
+        searchField.setBorder(BorderFactory.createLineBorder(PASTEL_BLUE, 1));
+
+        // Style clear button to pastel blue
+        styleButton(clearSearchButton);
+
         listModel = new DefaultListModel<>();
-        fullListModel = new DefaultListModel<>();  // NEW: Full backup
+        fullListModel = new DefaultListModel<>();  // Full backup
         loadEntries();
 
         entryList = new JList<>(listModel);
@@ -63,11 +78,18 @@ public class MainFrame extends JFrame {
         });
 
         JScrollPane scrollPane = new JScrollPane(entryList);
+        scrollPane.setBackground(PASTEL_PURPLE);
 
         JPanel buttonPanel = new JPanel(new FlowLayout());
+        buttonPanel.setBackground(PASTEL_PURPLE);
         newButton = new JButton("New Entry");
         editButton = new JButton("Edit");
         deleteButton = new JButton("Delete");
+
+        // Style all buttons to pastel blue
+        styleButton(newButton);
+        styleButton(editButton);
+        styleButton(deleteButton);
 
         newButton.addActionListener(e -> newEntry());
         editButton.addActionListener(e -> editEntry());
@@ -85,7 +107,7 @@ public class MainFrame extends JFrame {
         add(scrollPane, BorderLayout.CENTER);
         add(buttonPanel, BorderLayout.SOUTH);
 
-        // NEW: Search functionality
+        // Search functionality
         searchField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -111,9 +133,17 @@ public class MainFrame extends JFrame {
         setVisible(true);
     }
 
+    // Helper to style buttons with pastel blue
+    private void styleButton(JButton button) {
+        button.setBackground(PASTEL_BLUE);
+        button.setForeground(Color.BLACK);
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+    }
+
     private void loadEntries() {
         try {
-            List<JournalEntry> entries = fileHandler.loadEntries();
+            List<JournalEntry> entries = fileHandler.loadEntries();  // FIXED: Use List, not ArrayList
             listModel.clear();
             fullListModel.clear();
             for (JournalEntry entry : entries) {
@@ -125,7 +155,7 @@ public class MainFrame extends JFrame {
         }
     }
 
-    // NEW: Filter list by title
+    // Filter list by title
     private void filterEntries() {
         String searchText = searchField.getText().toLowerCase();
         listModel.clear();
@@ -172,12 +202,12 @@ public class MainFrame extends JFrame {
             // Remove from full list
             fullListModel.removeElement(selected);
             // Remove from visible list
-            listModel.removeElement(selected);
+            listModel.removeElement(selected);  // FIXED: Was 'listList'
             fileHandler.saveEntries(fullListModel.elements());
         }
     }
 
-    // Renderer for title + date display
+    // Renderer for title + date display with pastel yellow background
     private static class EntryRenderer extends DefaultListCellRenderer {
         @Override
         public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
@@ -185,6 +215,12 @@ public class MainFrame extends JFrame {
             if (value instanceof JournalEntry) {
                 JournalEntry entry = (JournalEntry) value;
                 setText(entry.getTitle() + " - " + entry.getDate().toString());
+                // Set pastel yellow background for entries
+                setBackground(PASTEL_YELLOW);
+                setOpaque(true);
+                if (isSelected) {
+                    setBackground(PASTEL_BLUE);  // Selected: Pastel blue for contrast
+                }
             }
             return this;
         }
