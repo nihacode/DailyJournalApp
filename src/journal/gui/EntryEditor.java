@@ -15,11 +15,12 @@ import java.util.Calendar;
 import java.util.Date;
 
 /**
- * Editor panel for new/edit entries with rich text formatting.
+ * Editor panel for new/edit entries with rich text formatting and custom title.
  * Extends JPanel for reusability.
  */
 public class EntryEditor extends JPanel {
     private JTextPane textPane;
+    private JTextField titleField;  // For custom title
     private JComboBox<Integer> fontSizeCombo;
     private JToggleButton boldButton, italicButton, underlineButton;
     private JButton colorButton;
@@ -31,6 +32,16 @@ public class EntryEditor extends JPanel {
         parentFrame = parent;
         setLayout(new BorderLayout());
         editingEntry = null;
+
+        // Title input panel
+        JPanel titlePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        titlePanel.add(new JLabel("Title: "));
+        titleField = new JTextField(40);  // Wider for better UX
+        titlePanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));  // Padding
+        titlePanel.add(titleField);
+
+        // Sub-panel for toolbar + editor (to avoid overlap with title)
+        JPanel editorPanel = new JPanel(new BorderLayout());
 
         // Toolbar for formatting
         JToolBar toolbar = new JToolBar();
@@ -65,19 +76,25 @@ public class EntryEditor extends JPanel {
         textPane = new JTextPane();
         JScrollPane scrollPane = new JScrollPane(textPane);
 
-        add(toolbar, BorderLayout.NORTH);
-        add(scrollPane, BorderLayout.CENTER);
+        editorPanel.add(toolbar, BorderLayout.NORTH);
+        editorPanel.add(scrollPane, BorderLayout.CENTER);
+
+        add(titlePanel, BorderLayout.NORTH);  // Title at very top
+        add(editorPanel, BorderLayout.CENTER);  // Editor below
+
     }
 
     public JournalEntry showEditor(JournalEntry entry) {
         editingEntry = entry;
         if (entry != null) {
+            titleField.setText(entry.getTitle());  // Load existing title
             textPane.setText(entry.getContent());
         } else {
+            titleField.setText("");  // Clear for new
             textPane.setText("");
         }
         JDialog dialog = new JDialog(parentFrame, entry != null ? "Edit Entry" : "New Entry", true);
-        dialog.setSize(500, 400);
+        dialog.setSize(600, 500);  // Wider/taller for title + content
         dialog.setLocationRelativeTo(parentFrame);
         dialog.setContentPane(this);
         dialog.setVisible(true);
@@ -89,11 +106,10 @@ public class EntryEditor extends JPanel {
         public void actionPerformed(ActionEvent e) {
             int start = textPane.getSelectionStart();
             int end = textPane.getSelectionEnd();
-            if (start == end) {  // No selection: apply to next char (insert mode)
+            if (start == end) {
                 end = start + 1;
             }
-            StyledDocument doc = textPane.getStyledDocument();
-            // FIXED: Use getCharacterElement(offset).getAttributes() to get existing attrs
+            StyledDocument doc = textPane.getStyledDocument();  // FIXED: getStyledDocument (typo in previous)
             Element charElement = doc.getCharacterElement(start);
             AttributeSet currentAttrs = charElement.getAttributes();
             SimpleAttributeSet attrs = new SimpleAttributeSet(currentAttrs);
@@ -116,8 +132,7 @@ public class EntryEditor extends JPanel {
                 int start = textPane.getSelectionStart();
                 int end = textPane.getSelectionEnd();
                 if (start == end) end = start + 1;
-                StyledDocument doc = textPane.getStyledDocument();
-                // FIXED: Use getCharacterElement(offset).getAttributes() to get existing attrs
+                StyledDocument doc = textPane.getStyledDocument();  // FIXED: getStyledDocument
                 Element charElement = doc.getCharacterElement(start);
                 AttributeSet currentAttrs = charElement.getAttributes();
                 SimpleAttributeSet attrs = new SimpleAttributeSet(currentAttrs);
@@ -135,8 +150,7 @@ public class EntryEditor extends JPanel {
                 int start = textPane.getSelectionStart();
                 int end = textPane.getSelectionEnd();
                 if (start == end) end = start + 1;
-                StyledDocument doc = textPane.getStyledDocument();
-                // FIXED: Use getCharacterElement(offset).getAttributes() to get existing attrs
+                StyledDocument doc = textPane.getStyledDocument();  // FIXED: getStyledDocument (was getStyledDocument in one spot)
                 Element charElement = doc.getCharacterElement(start);
                 AttributeSet currentAttrs = charElement.getAttributes();
                 SimpleAttributeSet attrs = new SimpleAttributeSet(currentAttrs);
@@ -149,13 +163,14 @@ public class EntryEditor extends JPanel {
     private ActionListener saveListener = new ActionListener() {
         @Override
         public void actionPerformed(ActionEvent e) {
-            String content = textPane.getText();  // Plain text (styles visual only; persist via RTF if needed)
+            String content = textPane.getText();
             if (content.trim().isEmpty()) {
                 JOptionPane.showMessageDialog(EntryEditor.this, "Entry cannot be empty!", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
+            String title = titleField.getText();  // Get custom title
             Date date = editingEntry != null ? editingEntry.getDate() : Calendar.getInstance().getTime();
-            editingEntry = new JournalEntry(date, content);
+            editingEntry = new JournalEntry(date, content, title);  // Pass title to constructor
             ((JDialog) SwingUtilities.getWindowAncestor(EntryEditor.this)).dispose();
         }
     };

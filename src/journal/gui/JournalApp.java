@@ -1,3 +1,5 @@
+//MAIN ENTRY POINT
+
 package journal.gui;
 
 import javax.swing.SwingUtilities;  // ADD THIS LINE
