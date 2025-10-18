@@ -30,7 +30,7 @@ public class MainFrame extends JFrame {
     private static final Color PASTEL_YELLOW = Color.decode("#FFFFE0");   // Light Yellow for entries
 
     public MainFrame() {
-        setTitle("VibeNote");  // CHANGED: Title to "VibeNote"
+        setTitle("VibeNote");
         setSize(700, 500);  // Slightly wider for search bar
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -207,14 +207,14 @@ public class MainFrame extends JFrame {
         }
     }
 
-    // Renderer for title + date display with pastel yellow background
+    // Renderer for title + date display with pastel yellow background (includes emoji)
     private static class EntryRenderer extends DefaultListCellRenderer {
         @Override
         public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
             super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
             if (value instanceof JournalEntry) {
                 JournalEntry entry = (JournalEntry) value;
-                setText(entry.getTitle() + " - " + entry.getDate().toString());
+                setText(entry.toString());  // Uses toString() which includes emoji
                 // Set pastel yellow background for entries
                 setBackground(PASTEL_YELLOW);
                 setOpaque(true);

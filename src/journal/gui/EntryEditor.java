@@ -15,18 +15,22 @@ import java.util.Calendar;
 import java.util.Date;
 
 /**
- * Editor panel for new/edit entries with rich text formatting and custom title.
+ * Editor panel for new/edit entries with rich text formatting, custom title, and mood emoji.
  * Extends JPanel for reusability.
  */
 public class EntryEditor extends JPanel {
     private JTextPane textPane;
     private JTextField titleField;  // For custom title
+    private JComboBox<String> moodCombo;  // NEW: Mood emoji selector
     private JComboBox<Integer> fontSizeCombo;
     private JToggleButton boldButton, italicButton, underlineButton;
     private JButton colorButton;
     private JButton saveButton;
     private JournalEntry editingEntry;
     private JFrame parentFrame;
+
+    // NEW: Basic mood emojis
+    private static final String[] MOOD_EMOJIS = {"", "😊 Happy", "😢 Sad", "😡 Angry", "❤️ Love", "🔥 Excited", "😴 Tired", "🌟 Great", "🤔 Thoughtful"};
 
     public EntryEditor(JFrame parent) {  // Constructor stores parent
         parentFrame = parent;
@@ -40,7 +44,14 @@ public class EntryEditor extends JPanel {
         titlePanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));  // Padding
         titlePanel.add(titleField);
 
-        // Sub-panel for toolbar + editor (to avoid overlap with title)
+        // NEW: Mood panel
+        JPanel moodPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        moodPanel.setBorder(BorderFactory.createEmptyBorder(0, 10, 5, 10));
+        moodPanel.add(new JLabel("Mood: "));
+        moodCombo = new JComboBox<>(MOOD_EMOJIS);
+        moodPanel.add(moodCombo);
+
+        // Sub-panel for toolbar + editor (to avoid overlap with title/mood)
         JPanel editorPanel = new JPanel(new BorderLayout());
 
         // Toolbar for formatting
@@ -79,9 +90,13 @@ public class EntryEditor extends JPanel {
         editorPanel.add(toolbar, BorderLayout.NORTH);
         editorPanel.add(scrollPane, BorderLayout.CENTER);
 
-        add(titlePanel, BorderLayout.NORTH);  // Title at very top
-        add(editorPanel, BorderLayout.CENTER);  // Editor below
+        // Stack title, mood, and editor vertically
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.add(titlePanel, BorderLayout.NORTH);
+        topPanel.add(moodPanel, BorderLayout.CENTER);
 
+        add(topPanel, BorderLayout.NORTH);  // Title + Mood at top
+        add(editorPanel, BorderLayout.CENTER);  // Editor below
     }
 
     public JournalEntry showEditor(JournalEntry entry) {
@@ -89,16 +104,30 @@ public class EntryEditor extends JPanel {
         if (entry != null) {
             titleField.setText(entry.getTitle());  // Load existing title
             textPane.setText(entry.getContent());
+            // NEW: Load mood emoji
+            String emoji = entry.getMoodEmoji();
+            moodCombo.setSelectedItem(emoji.isEmpty() ? "" : emoji + " " + getMoodLabel(emoji));  // Match display
         } else {
             titleField.setText("");  // Clear for new
             textPane.setText("");
+            moodCombo.setSelectedIndex(0);  // Default: None
         }
         JDialog dialog = new JDialog(parentFrame, entry != null ? "Edit Entry" : "New Entry", true);
-        dialog.setSize(600, 500);  // Wider/taller for title + content
+        dialog.setSize(600, 550);  // Taller for mood
         dialog.setLocationRelativeTo(parentFrame);
         dialog.setContentPane(this);
         dialog.setVisible(true);
         return editingEntry; // Updated if saved
+    }
+
+    // NEW: Helper to get label from emoji (for pre-fill)
+    private String getMoodLabel(String emoji) {
+        for (String mood : MOOD_EMOJIS) {
+            if (mood.startsWith(emoji)) {
+                return mood.substring(emoji.length() + 1);  // e.g., "Happy"
+            }
+        }
+        return "";
     }
 
     private ActionListener styleListener = new ActionListener() {
@@ -109,7 +138,7 @@ public class EntryEditor extends JPanel {
             if (start == end) {
                 end = start + 1;
             }
-            StyledDocument doc = textPane.getStyledDocument();  // FIXED: getStyledDocument (typo in previous)
+            StyledDocument doc = textPane.getStyledDocument();
             Element charElement = doc.getCharacterElement(start);
             AttributeSet currentAttrs = charElement.getAttributes();
             SimpleAttributeSet attrs = new SimpleAttributeSet(currentAttrs);
@@ -132,7 +161,7 @@ public class EntryEditor extends JPanel {
                 int start = textPane.getSelectionStart();
                 int end = textPane.getSelectionEnd();
                 if (start == end) end = start + 1;
-                StyledDocument doc = textPane.getStyledDocument();  // FIXED: getStyledDocument
+                StyledDocument doc = textPane.getStyledDocument();
                 Element charElement = doc.getCharacterElement(start);
                 AttributeSet currentAttrs = charElement.getAttributes();
                 SimpleAttributeSet attrs = new SimpleAttributeSet(currentAttrs);
@@ -150,7 +179,7 @@ public class EntryEditor extends JPanel {
                 int start = textPane.getSelectionStart();
                 int end = textPane.getSelectionEnd();
                 if (start == end) end = start + 1;
-                StyledDocument doc = textPane.getStyledDocument();  // FIXED: getStyledDocument (was getStyledDocument in one spot)
+                StyledDocument doc = textPane.getStyledDocument();
                 Element charElement = doc.getCharacterElement(start);
                 AttributeSet currentAttrs = charElement.getAttributes();
                 SimpleAttributeSet attrs = new SimpleAttributeSet(currentAttrs);
@@ -169,8 +198,13 @@ public class EntryEditor extends JPanel {
                 return;
             }
             String title = titleField.getText();  // Get custom title
+            String moodEmoji = "";  // NEW: Get selected emoji
+            String selectedMood = (String) moodCombo.getSelectedItem();
+            if (selectedMood != null && !selectedMood.isEmpty() && !selectedMood.equals("")) {
+                moodEmoji = selectedMood.substring(0, selectedMood.indexOf(" "));  // Extract emoji char
+            }
             Date date = editingEntry != null ? editingEntry.getDate() : Calendar.getInstance().getTime();
-            editingEntry = new JournalEntry(date, content, title);  // Pass title to constructor
+            editingEntry = new JournalEntry(date, content, title, moodEmoji);  // NEW: Pass emoji to constructor
             ((JDialog) SwingUtilities.getWindowAncestor(EntryEditor.this)).dispose();
         }
     };
