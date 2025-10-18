@@ -9,7 +9,7 @@ import javax.swing.event.DocumentListener;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import java.awt.*;
-import java.util.List;  // Added for List<JournalEntry>
+import java.util.List;
 
 /**
  * Main application frame with entry list, new/edit/delete buttons, and search bar.
@@ -30,7 +30,7 @@ public class MainFrame extends JFrame {
     private static final Color PASTEL_YELLOW = Color.decode("#FFFFE0");   // Light Yellow for entries
 
     public MainFrame() {
-        setTitle("Daily Journal App");
+        setTitle("VibeNote");  // CHANGED: Title to "VibeNote"
         setSize(700, 500);  // Slightly wider for search bar
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -143,7 +143,7 @@ public class MainFrame extends JFrame {
 
     private void loadEntries() {
         try {
-            List<JournalEntry> entries = fileHandler.loadEntries();  // FIXED: Use List, not ArrayList
+            List<JournalEntry> entries = fileHandler.loadEntries();
             listModel.clear();
             fullListModel.clear();
             for (JournalEntry entry : entries) {
@@ -202,7 +202,7 @@ public class MainFrame extends JFrame {
             // Remove from full list
             fullListModel.removeElement(selected);
             // Remove from visible list
-            listModel.removeElement(selected);  // FIXED: Was 'listList'
+            listModel.removeElement(selected);
             fileHandler.saveEntries(fullListModel.elements());
         }
     }

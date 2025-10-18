@@ -6,7 +6,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 /**
- * Splash screen with fade-in animation for "Daily Journal App".
+ * Splash screen with fade-in animation for "VibeNote".
  */
 public class SplashScreen extends JWindow {
     private JLabel titleLabel;
@@ -18,9 +18,9 @@ public class SplashScreen extends JWindow {
         setLocationRelativeTo(null);
         setAlwaysOnTop(true);
 
-        titleLabel = new JLabel("Daily Journal App", SwingConstants.CENTER);
+        titleLabel = new JLabel("VibeNote", SwingConstants.CENTER);  // CHANGED: Text to "VibeNote"
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        titleLabel.setForeground(Color.BLUE);
+        titleLabel.setForeground(Color.decode("#C71585"));  // CHANGED: Bright purple color
         titleLabel.setOpaque(false);
 
         getContentPane().setLayout(new BorderLayout());
