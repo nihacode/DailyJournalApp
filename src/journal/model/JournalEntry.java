@@ -1,20 +1,24 @@
 package journal.model;
 
+import javax.swing.text.StyledDocument;
+import javax.swing.text.DefaultStyledDocument; // ADDED: For content
 import java.io.Serializable;
 import java.util.Date;
 
 /**
  * Model class for a journal entry (OOP: Encapsulation). Added title and mood emoji.
+ * CHANGED: Content is now a StyledDocument to preserve rich text formatting.
  */
 public class JournalEntry implements Serializable {
     private Date date;
-    private String content; // Plain text
+    private StyledDocument styledContent; // CHANGED: Now stores StyledDocument
     private String title;   // Custom title
     private String moodEmoji;  // NEW: Selected mood emoji (single char)
 
-    public JournalEntry(Date date, String content, String title, String moodEmoji) {
+    // CHANGED: Constructor takes StyledDocument
+    public JournalEntry(Date date, StyledDocument styledContent, String title, String moodEmoji) {
         this.date = date;
-        this.content = content;
+        this.styledContent = styledContent;
         this.title = title != null && !title.trim().isEmpty() ? title.trim() : "Untitled";
         this.moodEmoji = moodEmoji != null && !moodEmoji.isEmpty() ? moodEmoji : "";  // Default empty
     }
@@ -23,9 +27,12 @@ public class JournalEntry implements Serializable {
         return date;
     }
 
-    public String getContent() {
-        return content;
+    // CHANGED: Getter returns StyledDocument
+    public StyledDocument getStyledContent() {
+        return styledContent;
     }
+
+    // REMOVED: getContent() which returned a plain String.
 
     public String getTitle() {
         return title;
