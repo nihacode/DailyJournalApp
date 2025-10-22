@@ -112,12 +112,14 @@ public class EntryEditor extends JPanel {
             // NEW: Load mood emoji
             String emoji = entry.getMoodEmoji();
             moodCombo.setSelectedItem(emoji.isEmpty() ? "" : emoji + " " + getMoodLabel(emoji)); // Match display
+            // ... inside showEditor(JournalEntry entry)
         } else {
             titleField.setText(""); // Clear for new
             // CHANGED: Create a new DefaultStyledDocument for new entry
-            textPane.setDocument(new DefaultStyledDocument());
+            textPane.setDocument(new DefaultStyledDocument()); // <-- Used here
             moodCombo.setSelectedIndex(0); // Default: None
         }
+        // ...
         JDialog dialog = new JDialog(parentFrame, entry != null ? "Edit Entry" : "New Entry", true);
         dialog.setSize(600, 550); // Taller for mood
         dialog.setLocationRelativeTo(parentFrame);

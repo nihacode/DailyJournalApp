@@ -1,7 +1,6 @@
 package journal.model;
 
 import javax.swing.text.StyledDocument;
-import javax.swing.text.DefaultStyledDocument; // ADDED: For content
 import java.io.Serializable;
 import java.util.Date;
 
