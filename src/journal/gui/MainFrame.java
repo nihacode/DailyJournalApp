@@ -4,6 +4,7 @@ import journal.model.JournalEntry;
 import journal.util.FileHandler;
 
 import javax.swing.*;
+import javax.swing.border.Border; // Import Border
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.event.ListSelectionEvent;
@@ -28,6 +29,7 @@ public class MainFrame extends JFrame {
     private static final Color PASTEL_PURPLE = Color.decode("#E6E6FA");  // Lavender for background
     private static final Color PASTEL_BLUE = Color.decode("#B0E0E6");     // Powder Blue for buttons
     private static final Color PASTEL_YELLOW = Color.decode("#FFFFE0");   // Light Yellow for entries
+    private static final Color DARK_TEXT = Color.decode("#4B0082");       // Indigo for title text
 
     public MainFrame() {
         setTitle("VibeNote");
@@ -69,6 +71,12 @@ public class MainFrame extends JFrame {
 
         entryList = new JList<>(listModel);
         entryList.setCellRenderer(new EntryRenderer());
+        
+        // NEW: Set background of the JList itself to PASTEL_PURPLE
+        entryList.setBackground(PASTEL_PURPLE); 
+        // IMPORTANT: Set fixed cell height to account for the border/padding in EntryRenderer
+        entryList.setFixedCellHeight(40); 
+        
         entryList.addListSelectionListener(new ListSelectionListener() {
             @Override
             public void valueChanged(ListSelectionEvent e) {
@@ -79,6 +87,7 @@ public class MainFrame extends JFrame {
 
         JScrollPane scrollPane = new JScrollPane(entryList);
         scrollPane.setBackground(PASTEL_PURPLE);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder()); // Remove scroll pane border
 
         JPanel buttonPanel = new JPanel(new FlowLayout());
         buttonPanel.setBackground(PASTEL_PURPLE);
@@ -168,7 +177,9 @@ public class MainFrame extends JFrame {
     }
 
     private void newEntry() {
-        JournalEntry entry = new EntryEditor(this).showEditor(null);
+        // The EntryEditor still passes a String content, which will be lost!
+        // You MUST apply the fix from the previous suggestion (using StyledDocument) for rich text to work.
+        JournalEntry entry = new EntryEditor(this).showEditor(null); 
         if (entry != null) {
             fullListModel.addElement(entry);
             listModel.addElement(entry);
@@ -177,6 +188,8 @@ public class MainFrame extends JFrame {
     }
 
     private void editEntry() {
+        // The EntryEditor still passes a String content, which will be lost!
+        // You MUST apply the fix from the previous suggestion (using StyledDocument) for rich text to work.
         JournalEntry selected = entryList.getSelectedValue();
         if (selected != null) {
             JournalEntry updated = new EntryEditor(this).showEditor(selected);
@@ -207,21 +220,50 @@ public class MainFrame extends JFrame {
         }
     }
 
-    // Renderer for title + date display with pastel yellow background (includes emoji)
-    private static class EntryRenderer extends DefaultListCellRenderer {
+    // --- NEW EntryRenderer CLASS ---
+    private static class EntryRenderer extends JPanel implements ListCellRenderer<JournalEntry> {
+        private JLabel textLabel;
+        private Border marginBorder = BorderFactory.createEmptyBorder(5, 10, 5, 10); // Internal padding
+        private Border lineBorder = BorderFactory.createLineBorder(PASTEL_BLUE, 1); // Border around entry
+        private Border paddingBorder = BorderFactory.createEmptyBorder(5, 10, 5, 10); // External padding (the "gap")
+        
+        // Compound border for visual appeal
+        private Border roundedBorder = BorderFactory.createCompoundBorder(
+            paddingBorder,
+            BorderFactory.createCompoundBorder(
+                lineBorder,
+                marginBorder
+            )
+        );
+
+        public EntryRenderer() {
+            setLayout(new BorderLayout()); // Use BorderLayout for the panel
+            textLabel = new JLabel();
+            textLabel.setForeground(DARK_TEXT); // Dark text for contrast
+            textLabel.setFont(textLabel.getFont().deriveFont(Font.BOLD, 14f)); // Slightly bigger/bolder
+            add(textLabel, BorderLayout.CENTER);
+            setOpaque(true);
+        }
+
         @Override
-        public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-            super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-            if (value instanceof JournalEntry) {
-                JournalEntry entry = (JournalEntry) value;
-                setText(entry.toString());  // Uses toString() which includes emoji
-                // Set pastel yellow background for entries
-                setBackground(PASTEL_YELLOW);
-                setOpaque(true);
-                if (isSelected) {
-                    setBackground(PASTEL_BLUE);  // Selected: Pastel blue for contrast
-                }
+        public Component getListCellRendererComponent(JList<? extends JournalEntry> list, JournalEntry value, int index, boolean isSelected, boolean cellHasFocus) {
+            // 1. Set text
+            textLabel.setText(value.toString()); // Uses toString() which includes emoji
+
+            // 2. Set background color
+            if (isSelected) {
+                setBackground(PASTEL_BLUE); // Selected: Pastel blue for contrast
+                textLabel.setBackground(PASTEL_BLUE);
+            } else {
+                setBackground(PASTEL_PURPLE); // This panel provides the gap color (background of the JList)
+                // Set the inner label's color (the entry box)
+                textLabel.setBackground(PASTEL_YELLOW); 
             }
+            textLabel.setOpaque(true);
+
+            // 3. Set the combined border
+            setBorder(roundedBorder);
+
             return this;
         }
     }
