@@ -26,6 +26,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
  * Editor panel for new/edit entries with rich text formatting, custom title,
  * mood emoji, and image support.
  * Extends JPanel for reusability.
+ * Aesthetic updates: Pastel blue background, yellow accents, pastel pink buttons.
  */
 public class EntryEditor extends JPanel {
     private JTextPane textPane;
@@ -44,6 +45,12 @@ public class EntryEditor extends JPanel {
     private JLabel imageLabel;
     private JButton addImageButton;
 
+    // Aesthetic Colors
+    private static final Color PASTEL_BLUE = Color.decode("#B0E0E6");    // Powder Blue for backgrounds
+    private static final Color PASTEL_YELLOW = Color.decode("#FFFFE0");  // Light Yellow for accents
+    private static final Color PASTEL_PINK = Color.decode("#FFB6C1");    // Pastel Pink for buttons
+    private static final Color DARK_TEXT = Color.decode("#4B0082");      // Indigo for text contrast
+
     // Basic mood emojis
     private static final String[] MOOD_EMOJIS = { "", "😊 Happy", "😢 Sad", "😡 Angry", "❤️ Love", "🔥 Excited",
             "😴 Tired", "🌟 Great", "🤔 Thoughtful" };
@@ -51,28 +58,44 @@ public class EntryEditor extends JPanel {
     public EntryEditor(JFrame parent) { // Constructor stores parent
         parentFrame = parent;
         setLayout(new BorderLayout());
+        setBackground(PASTEL_BLUE); // Main background
         editingEntry = null;
 
         // Title input panel
         JPanel titlePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        titlePanel.add(new JLabel("Title: "));
+        titlePanel.setBackground(PASTEL_BLUE);
+        JLabel titleLbl = new JLabel("Title: ");
+        titleLbl.setForeground(DARK_TEXT);
+        titlePanel.add(titleLbl);
         titleField = new JTextField(40); // Wider for better UX
+        titleField.setBackground(Color.WHITE);
+        titleField.setBorder(BorderFactory.createLineBorder(PASTEL_YELLOW, 1));
+        titleField.setForeground(DARK_TEXT);
         titlePanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10)); // Padding
         titlePanel.add(titleField);
 
         // Mood panel
         JPanel moodPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        moodPanel.setBackground(PASTEL_BLUE);
         moodPanel.setBorder(BorderFactory.createEmptyBorder(0, 10, 5, 10));
-        moodPanel.add(new JLabel("Mood: "));
+        JLabel moodLbl = new JLabel("Mood: ");
+        moodLbl.setForeground(DARK_TEXT);
+        moodPanel.add(moodLbl);
         moodCombo = new JComboBox<>(MOOD_EMOJIS);
+        moodCombo.setBackground(Color.WHITE);
+        moodCombo.setBorder(BorderFactory.createLineBorder(PASTEL_YELLOW, 1));
+        moodCombo.setForeground(DARK_TEXT);
         moodPanel.add(moodCombo);
 
         // Sub-panel for toolbar + editor (to avoid overlap with title/mood)
         JPanel editorPanel = new JPanel(new BorderLayout());
+        editorPanel.setBackground(PASTEL_BLUE);
 
         // Toolbar for formatting
         JToolBar toolbar = new JToolBar();
         toolbar.setFloatable(false);
+        toolbar.setBackground(PASTEL_YELLOW);
+        toolbar.setBorder(BorderFactory.createLineBorder(PASTEL_BLUE, 1));
 
         boldButton = new JToggleButton("B");
         italicButton = new JToggleButton("I");
@@ -81,6 +104,20 @@ public class EntryEditor extends JPanel {
         fontSizeCombo = new JComboBox<>(new Integer[] { 8, 10, 12, 14, 16, 18, 20, 24 });
         saveButton = new JButton("Save");
 
+        // Style toggle buttons and color button with pastel pink
+        stylePinkButton(boldButton);
+        stylePinkButton(italicButton);
+        stylePinkButton(underlineButton);
+        stylePinkButton(colorButton);
+
+        // Style font size combo
+        fontSizeCombo.setBackground(Color.WHITE);
+        fontSizeCombo.setBorder(BorderFactory.createLineBorder(PASTEL_YELLOW, 1));
+        fontSizeCombo.setForeground(DARK_TEXT);
+
+        // Style save button with pastel pink
+        stylePinkButton(saveButton);
+
         boldButton.addActionListener(styleListener);
         italicButton.addActionListener(styleListener);
         underlineButton.addActionListener(styleListener);
@@ -88,11 +125,14 @@ public class EntryEditor extends JPanel {
         fontSizeCombo.addActionListener(fontSizeListener);
         saveButton.addActionListener(saveListener);
 
+        // Add toolbar components
         toolbar.add(boldButton);
         toolbar.add(italicButton);
         toolbar.add(underlineButton);
         toolbar.addSeparator();
-        toolbar.add(new JLabel("Size:"));
+        JLabel sizeLabel = new JLabel("Size:");
+        sizeLabel.setForeground(DARK_TEXT);
+        toolbar.add(sizeLabel);
         toolbar.add(fontSizeCombo);
         toolbar.addSeparator();
         toolbar.add(colorButton);
@@ -101,7 +141,12 @@ public class EntryEditor extends JPanel {
 
         // Plain styled text pane
         textPane = new JTextPane();
+        textPane.setBackground(Color.WHITE);
+        textPane.setBorder(BorderFactory.createLineBorder(PASTEL_YELLOW, 1));
+        textPane.setForeground(DARK_TEXT);
         JScrollPane scrollPane = new JScrollPane(textPane);
+        scrollPane.setBackground(PASTEL_BLUE);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
 
         editorPanel.add(toolbar, BorderLayout.NORTH);
         editorPanel.add(scrollPane, BorderLayout.CENTER);
@@ -109,27 +154,38 @@ public class EntryEditor extends JPanel {
         // NEW: Image panel
         JPanel imagePanel = new JPanel(new BorderLayout());
         imagePanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        imagePanel.setBackground(Color.WHITE);
+        imagePanel.setBackground(PASTEL_YELLOW);
 
         imageLabel = new JLabel();
         imageLabel.setPreferredSize(new Dimension(200, 200));
         imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
         imageLabel.setVerticalAlignment(SwingConstants.CENTER);
-        imageLabel.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        imageLabel.setBorder(BorderFactory.createLineBorder(PASTEL_BLUE, 1));
         imagePanel.add(imageLabel, BorderLayout.CENTER);
 
         addImageButton = new JButton("Add/Change Image");
+        stylePinkButton(addImageButton);
         addImageButton.addActionListener(addImageListener);
         imagePanel.add(addImageButton, BorderLayout.SOUTH);
 
         // Stack title, mood, and editor vertically
         JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setBackground(PASTEL_BLUE);
         topPanel.add(titlePanel, BorderLayout.NORTH);
         topPanel.add(moodPanel, BorderLayout.CENTER);
 
         add(topPanel, BorderLayout.NORTH); // Title + Mood at top
         add(editorPanel, BorderLayout.CENTER); // Editor below
         add(imagePanel, BorderLayout.SOUTH); // Image at bottom
+    }
+
+    // Helper to style buttons with pastel pink
+    private void stylePinkButton(AbstractButton button) {
+        button.setBackground(PASTEL_PINK);
+        button.setForeground(Color.BLACK);
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setPreferredSize(new Dimension(80, 30)); // Consistent size
     }
 
     public JournalEntry showEditor(JournalEntry entry) {
@@ -172,7 +228,17 @@ public class EntryEditor extends JPanel {
         JDialog dialog = new JDialog(parentFrame, entry != null ? "Edit Entry" : "New Entry", true);
         dialog.setSize(600, 650); // Taller for image
         dialog.setLocationRelativeTo(parentFrame);
+        dialog.getContentPane().setBackground(PASTEL_BLUE); // Dialog background
         dialog.setContentPane(this);
+        
+        // Set Nimbus look and feel for aesthetics (consistent with other dialogs)
+        try {
+            UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        SwingUtilities.updateComponentTreeUI(dialog);
+        
         dialog.setVisible(true);
         return editingEntry; // Updated if saved
     }
