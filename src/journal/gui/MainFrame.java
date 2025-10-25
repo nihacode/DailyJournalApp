@@ -34,12 +34,11 @@ public class MainFrame extends JFrame {
     // Aesthetic Colors
     private static final Color PASTEL_PURPLE = Color.decode("#E6E6FA");  // Lavender for background
     private static final Color PASTEL_BLUE = Color.decode("#B0E0E6");     // Powder Blue for buttons
-    private static final Color PASTEL_YELLOW = Color.decode("#FFFFE0");   // Light Yellow for entries
     private static final Color DARK_TEXT = Color.decode("#4B0082");       // Indigo for title text
 
     // NEW: Times New Roman font
-    private static final Font TIMES_NEW_ROMAN = new Font("Times New Roman", Font.PLAIN, 12);
-    private static final Font TIMES_NEW_ROMAN_BOLD = new Font("Times New Roman", Font.BOLD, 12);
+    private static final Font TIMES_NEW_ROMAN = new Font("Times New Roman", Font.PLAIN, 18);
+    private static final Font TIMES_NEW_ROMAN_BOLD = new Font("Times New Roman", Font.BOLD, 18);
 
     public MainFrame() {
         setTitle("VibeNote");
@@ -94,7 +93,7 @@ public class MainFrame extends JFrame {
         entryList.setOpaque(false);
         entryList.setBackground(null);
         // UPDATED: Increased fixed cell height to accommodate larger padding/spacing
-        entryList.setFixedCellHeight(80); 
+        entryList.setFixedCellHeight(100); // Increased from 80 to 100 to fit more padding
         
         entryList.addListSelectionListener(new ListSelectionListener() {
             @Override
@@ -252,28 +251,31 @@ public class MainFrame extends JFrame {
 
     // --- UPDATED EntryRenderer CLASS ---
     private static class EntryRenderer extends JPanel implements ListCellRenderer<JournalEntry> {
+        private JPanel contentPanel;
         private JLabel textLabel;
-        private Border marginBorder = BorderFactory.createEmptyBorder(10, 15, 10, 15); // Internal padding (top, left, bottom, right)
-        private Border lineBorder = BorderFactory.createLineBorder(PASTEL_BLUE, 1); // Border around entry
-        // FIXED: Increased external padding for larger gaps between boxes (shows more background pattern)
-        private Border paddingBorder = BorderFactory.createEmptyBorder(20, 15, 20, 15); // External padding (the "gap" between boxes)
-        
-        // Compound border for visual appeal
-        private Border roundedBorder = BorderFactory.createCompoundBorder(
-            paddingBorder,
-            BorderFactory.createCompoundBorder(
-                lineBorder,
-                marginBorder
-            )
-        );
+        // UPDATED: Increased internal padding for more space around text (top, left, bottom, right)
+        private Border marginBorder = BorderFactory.createEmptyBorder(15, 20, 15, 20);
+        private Border lineBorder = BorderFactory.createLineBorder(Color.GRAY, 2);
 
         public EntryRenderer() {
-            setLayout(new BorderLayout()); // Use BorderLayout for the panel
+            setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+            setOpaque(false);  // Transparent to show tiled background in gaps
+
+            contentPanel = new JPanel(new BorderLayout());
+            contentPanel.setBorder(BorderFactory.createCompoundBorder(lineBorder, marginBorder));
+            // Start with transparent (non-selected default)
+            contentPanel.setOpaque(false);
+
             textLabel = new JLabel();
             textLabel.setForeground(DARK_TEXT); // Dark text for contrast
-            textLabel.setFont(new Font("Times New Roman", Font.BOLD, 14)); // FIXED: int size (no 'f')
-            add(textLabel, BorderLayout.CENTER);
-            setOpaque(true);  // Keep cells opaque for readability over pattern
+            textLabel.setFont(new Font("Times New Roman", Font.BOLD, 14));
+            textLabel.setOpaque(false); // Transparent background for text
+            contentPanel.add(textLabel, BorderLayout.CENTER);
+
+            // Add vertical glues for centering and transparent spacing
+            add(Box.createVerticalGlue());
+            add(contentPanel);
+            add(Box.createVerticalGlue());
         }
 
         @Override
@@ -281,18 +283,14 @@ public class MainFrame extends JFrame {
             // 1. Set text
             textLabel.setText(value.toString()); // Uses toString() which includes emoji
 
-            // 2. Set background color (cells stay colored for contrast; pattern shows in gaps)
+            // 2. Handle backgrounds: Transparent for non-selected, solid blue for selected
             if (isSelected) {
-                setBackground(PASTEL_BLUE); // Selected: Pastel blue for contrast
-                textLabel.setBackground(PASTEL_BLUE);
+                contentPanel.setOpaque(true);
+                contentPanel.setBackground(PASTEL_BLUE); // Selected: Solid pastel blue for contrast
             } else {
-                setBackground(PASTEL_YELLOW); // Non-selected: Pastel yellow (changed from purple to avoid blocking pattern entirely)
-                textLabel.setBackground(PASTEL_YELLOW); 
+                contentPanel.setOpaque(false); // Non-selected: Fully transparent to show tiled background
             }
-            textLabel.setOpaque(true);
-
-            // 3. Set the combined border
-            setBorder(roundedBorder);
+            // Text label remains transparent in both cases
 
             return this;
         }

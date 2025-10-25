@@ -19,23 +19,14 @@ public class TiledBackgroundPanel extends JPanel {
     }
 
     private void loadBackgroundImage() {
-        // try (InputStream is = getClass().getResourceAsStream("/journal/resources/background.png")) {
-        // try (InputStream is = getClass().getResourceAsStream("/journal/resources/background2.png")) {
-        // try (InputStream is = getClass().getResourceAsStream("/journal/resources/background3.png")) {
-        try (InputStream is = getClass().getResourceAsStream("/journal/resources/background4.png")) {
+        try (InputStream is = getClass().getResourceAsStream("/journal/resources/background.png")) {
             if (is != null) {
                 backgroundImage = ImageIO.read(is);
                 if (backgroundImage == null) {
-                    // System.err.println("Warning: Could not read background.png—check file format.");
-                    // System.err.println("Warning: Could not read background2.png—check file format.");
-                    // System.err.println("Warning: Could not read background3.png—check file format.");
-                    System.err.println("Warning: Could not read background4.png—check file format.");
+                    System.err.println("Warning: Could not read background.png—check file format.");
                 }
             } else {
-                // System.err.println("Warning: background.png not found in /journal/resources/. Falling back to solid color.");
-                // System.err.println("Warning: background2.png not found in /journal/resources/. Falling back to solid color.");
-                // System.err.println("Warning: background3.png not found in /journal/resources/. Falling back to solid color.");
-                System.err.println("Warning: background4.png not found in /journal/resources/. Falling back to solid color.");
+                System.err.println("Warning: background.png not found in /journal/resources/. Falling back to solid color.");
                 backgroundImage = null; // Fallback below
             }
         } catch (IOException e) {
