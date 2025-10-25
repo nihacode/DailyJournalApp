@@ -16,6 +16,7 @@ import java.util.List;
  * Main application frame with entry list, new/edit/delete buttons, and search bar.
  * Aesthetic updates: Pastel purple background, pastel blue buttons, pastel yellow entry shades.
  * NEW: Times New Roman font for all text components.
+ * UPDATED: Integrated TiledBackgroundPanel for seamless doodle PNG tiling.
  */
 public class MainFrame extends JFrame {
     private JList<JournalEntry> entryList;
@@ -50,12 +51,16 @@ public class MainFrame extends JFrame {
         }
         SwingUtilities.updateComponentTreeUI(this);
 
-        // Set main background to pastel purple
-        getContentPane().setBackground(PASTEL_PURPLE);
+        // UPDATED: Create tiled background panel and set it as content pane
+        TiledBackgroundPanel contentPane = new TiledBackgroundPanel();
+        contentPane.setLayout(new BorderLayout());  // Preserve your BorderLayout
+        setContentPane(contentPane);
+
+        // REMOVED: getContentPane().setBackground(PASTEL_PURPLE);
 
         // Search panel at top
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        searchPanel.setBackground(PASTEL_PURPLE);
+        searchPanel.setBackground(PASTEL_PURPLE);  // Keep for readability, but set opaque false below
         JLabel searchLabel = new JLabel("Search by Title: ");
         searchLabel.setForeground(DARK_TEXT);
         searchLabel.setFont(TIMES_NEW_ROMAN_BOLD);
@@ -99,7 +104,7 @@ public class MainFrame extends JFrame {
         scrollPane.setBorder(BorderFactory.createEmptyBorder()); // Remove scroll pane border
 
         JPanel buttonPanel = new JPanel(new FlowLayout());
-        buttonPanel.setBackground(PASTEL_PURPLE);
+        buttonPanel.setBackground(PASTEL_PURPLE);  // Keep for readability, but set opaque false below
         newButton = new JButton("New Entry");
         editButton = new JButton("Edit");
         deleteButton = new JButton("Delete");
@@ -123,10 +128,16 @@ public class MainFrame extends JFrame {
         buttonPanel.add(editButton);
         buttonPanel.add(deleteButton);
 
-        // Layout: Search at top, list center, buttons bottom
-        add(searchPanel, BorderLayout.NORTH);
-        add(scrollPane, BorderLayout.CENTER);
-        add(buttonPanel, BorderLayout.SOUTH);
+        // UPDATED: Layout: Add to contentPane instead of default add()
+        contentPane.add(searchPanel, BorderLayout.NORTH);
+        contentPane.add(scrollPane, BorderLayout.CENTER);
+        contentPane.add(buttonPanel, BorderLayout.SOUTH);
+
+        // UPDATED: Make top-level sub-panels transparent to show the tiled background through gaps
+        searchPanel.setOpaque(false);
+        buttonPanel.setOpaque(false);
+        scrollPane.setOpaque(false);  // ScrollPane will show bg in empty areas
+        // Note: Don't make entryList or its renderer opaque=false—keep them readable
 
         // Search functionality
         searchField.getDocument().addDocumentListener(new DocumentListener() {

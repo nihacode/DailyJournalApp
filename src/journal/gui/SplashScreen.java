@@ -18,14 +18,22 @@ public class SplashScreen extends JWindow {
         setLocationRelativeTo(null);
         setAlwaysOnTop(true);
 
-        titleLabel = new JLabel("VibeNote", SwingConstants.CENTER);  // CHANGED: Text to "VibeNote"
+        titleLabel = new JLabel("VibeNote", SwingConstants.CENTER); // CHANGED: Text to "VibeNote"
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        titleLabel.setForeground(Color.decode("#C71585"));  // CHANGED: Bright purple color
+        titleLabel.setForeground(Color.BLACK); // CHANGED: Black text for contrast against tiled background
         titleLabel.setOpaque(false);
 
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(titleLabel, BorderLayout.CENTER);
-        getContentPane().setBackground(Color.WHITE);
+        getContentPane().setBackground(null); // Transparent
+
+        TiledBackgroundPanel splashContent = new TiledBackgroundPanel();
+        splashContent.setLayout(new BorderLayout());
+        splashContent.add(titleLabel, BorderLayout.CENTER);
+        setContentPane(splashContent);
+
+        // Make titleLabel semi-transparent if desired (optional)
+        titleLabel.setOpaque(false);
 
         // Start fade-in animation
         timer = new Timer(50, new ActionListener() {
