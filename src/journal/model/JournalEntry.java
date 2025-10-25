@@ -7,31 +7,34 @@ import java.util.Date;
 /**
  * Model class for a journal entry (OOP: Encapsulation). Added title and mood emoji.
  * CHANGED: Content is now a StyledDocument to preserve rich text formatting.
+ * NEW: Added support for embedded image data.
  */
 public class JournalEntry implements Serializable {
     private Date date;
-    private StyledDocument styledContent; // CHANGED: Now stores StyledDocument
+    private StyledDocument styledContent; // Stores StyledDocument
     private String title;   // Custom title
-    private String moodEmoji;  // NEW: Selected mood emoji (single char)
+    private String moodEmoji;  // Selected mood emoji (single char)
+    private byte[] imageData; // NEW: Embedded image bytes
+    private String imageMimeType; // NEW: MIME type for image
 
-    // CHANGED: Constructor takes StyledDocument
-    public JournalEntry(Date date, StyledDocument styledContent, String title, String moodEmoji) {
+    // Constructor takes StyledDocument and image params
+    public JournalEntry(Date date, StyledDocument styledContent, String title, String moodEmoji, byte[] imageData, String imageMimeType) {
         this.date = date;
         this.styledContent = styledContent;
         this.title = title != null && !title.trim().isEmpty() ? title.trim() : "Untitled";
         this.moodEmoji = moodEmoji != null && !moodEmoji.isEmpty() ? moodEmoji : "";  // Default empty
+        this.imageData = imageData;
+        this.imageMimeType = imageMimeType != null ? imageMimeType : "";
     }
 
     public Date getDate() {
         return date;
     }
 
-    // CHANGED: Getter returns StyledDocument
+    // Getter returns StyledDocument
     public StyledDocument getStyledContent() {
         return styledContent;
     }
-
-    // REMOVED: getContent() which returned a plain String.
 
     public String getTitle() {
         return title;
@@ -49,8 +52,17 @@ public class JournalEntry implements Serializable {
         this.moodEmoji = moodEmoji != null && !moodEmoji.isEmpty() ? moodEmoji : "";
     }
 
+    // NEW: Image getters
+    public byte[] getImageData() {
+        return imageData;
+    }
+
+    public String getImageMimeType() {
+        return imageMimeType;
+    }
+
     @Override
     public String toString() {
-        return (moodEmoji.isEmpty() ? "" : moodEmoji + " ") + title + " - " + date.toString();  // NEW: Include emoji
+        return (moodEmoji.isEmpty() ? "" : moodEmoji + " ") + title + " - " + date.toString();  // Include emoji
     }
 }

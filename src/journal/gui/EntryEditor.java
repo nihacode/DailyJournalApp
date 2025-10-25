@@ -12,18 +12,25 @@ import javax.swing.text.StyledDocument;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Calendar;
 import java.util.Date;
+import javax.imageio.ImageIO;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
  * Editor panel for new/edit entries with rich text formatting, custom title,
- * and mood emoji.
+ * mood emoji, and image support.
  * Extends JPanel for reusability.
  */
 public class EntryEditor extends JPanel {
     private JTextPane textPane;
     private JTextField titleField; // For custom title
-    private JComboBox<String> moodCombo; // NEW: Mood emoji selector
+    private JComboBox<String> moodCombo; // Mood emoji selector
     private JComboBox<Integer> fontSizeCombo;
     private JToggleButton boldButton, italicButton, underlineButton;
     private JButton colorButton;
@@ -31,7 +38,13 @@ public class EntryEditor extends JPanel {
     private JournalEntry editingEntry;
     private JFrame parentFrame;
 
-    // NEW: Basic mood emojis
+    // NEW: Image support
+    private byte[] currentImageData;
+    private String currentImageType;
+    private JLabel imageLabel;
+    private JButton addImageButton;
+
+    // Basic mood emojis
     private static final String[] MOOD_EMOJIS = { "", "😊 Happy", "😢 Sad", "😡 Angry", "❤️ Love", "🔥 Excited",
             "😴 Tired", "🌟 Great", "🤔 Thoughtful" };
 
@@ -47,7 +60,7 @@ public class EntryEditor extends JPanel {
         titlePanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10)); // Padding
         titlePanel.add(titleField);
 
-        // NEW: Mood panel
+        // Mood panel
         JPanel moodPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         moodPanel.setBorder(BorderFactory.createEmptyBorder(0, 10, 5, 10));
         moodPanel.add(new JLabel("Mood: "));
@@ -93,6 +106,22 @@ public class EntryEditor extends JPanel {
         editorPanel.add(toolbar, BorderLayout.NORTH);
         editorPanel.add(scrollPane, BorderLayout.CENTER);
 
+        // NEW: Image panel
+        JPanel imagePanel = new JPanel(new BorderLayout());
+        imagePanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        imagePanel.setBackground(Color.WHITE);
+
+        imageLabel = new JLabel();
+        imageLabel.setPreferredSize(new Dimension(200, 200));
+        imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        imageLabel.setVerticalAlignment(SwingConstants.CENTER);
+        imageLabel.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        imagePanel.add(imageLabel, BorderLayout.CENTER);
+
+        addImageButton = new JButton("Add/Change Image");
+        addImageButton.addActionListener(addImageListener);
+        imagePanel.add(addImageButton, BorderLayout.SOUTH);
+
         // Stack title, mood, and editor vertically
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.add(titlePanel, BorderLayout.NORTH);
@@ -100,35 +129,55 @@ public class EntryEditor extends JPanel {
 
         add(topPanel, BorderLayout.NORTH); // Title + Mood at top
         add(editorPanel, BorderLayout.CENTER); // Editor below
+        add(imagePanel, BorderLayout.SOUTH); // Image at bottom
     }
 
     public JournalEntry showEditor(JournalEntry entry) {
         editingEntry = entry;
+        currentImageData = null;
+        currentImageType = null;
         if (entry != null) {
             titleField.setText(entry.getTitle()); // Load existing title
-            // CHANGED: Use setDocument to load the StyledDocument
+            // Use setDocument to load the StyledDocument
             textPane.setDocument(entry.getStyledContent());
 
-            // NEW: Load mood emoji
+            // Load mood emoji
             String emoji = entry.getMoodEmoji();
             moodCombo.setSelectedItem(emoji.isEmpty() ? "" : emoji + " " + getMoodLabel(emoji)); // Match display
-            // ... inside showEditor(JournalEntry entry)
+
+            // NEW: Load image if present
+            byte[] imgData = entry.getImageData();
+            if (imgData != null) {
+                try {
+                    ByteArrayInputStream bais = new ByteArrayInputStream(imgData);
+                    BufferedImage img = ImageIO.read(bais);
+                    if (img != null) {
+                        Image scaledImg = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH);
+                        imageLabel.setIcon(new ImageIcon(scaledImg));
+                        currentImageData = imgData;
+                        currentImageType = entry.getImageMimeType();
+                    }
+                } catch (IOException ex) {
+                    JOptionPane.showMessageDialog(this, "Failed to load image: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
         } else {
             titleField.setText(""); // Clear for new
-            // CHANGED: Create a new DefaultStyledDocument for new entry
+            // Create a new DefaultStyledDocument for new entry
             textPane.setDocument(new DefaultStyledDocument()); // <-- Used here
             moodCombo.setSelectedIndex(0); // Default: None
+            imageLabel.setIcon(null); // No image
         }
         // ...
         JDialog dialog = new JDialog(parentFrame, entry != null ? "Edit Entry" : "New Entry", true);
-        dialog.setSize(600, 550); // Taller for mood
+        dialog.setSize(600, 650); // Taller for image
         dialog.setLocationRelativeTo(parentFrame);
         dialog.setContentPane(this);
         dialog.setVisible(true);
         return editingEntry; // Updated if saved
     }
 
-    // NEW: Helper to get label from emoji (for pre-fill)
+    // Helper to get label from emoji (for pre-fill)
     private String getMoodLabel(String emoji) {
         for (String mood : MOOD_EMOJIS) {
             if (mood.startsWith(emoji)) {
@@ -199,10 +248,50 @@ public class EntryEditor extends JPanel {
         }
     };
 
+    // NEW: Image selection listener
+    private ActionListener addImageListener = new ActionListener() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            JFileChooser chooser = new JFileChooser();
+            chooser.setFileFilter(new FileNameExtensionFilter("Image Files", "jpg", "jpeg", "png", "gif", "bmp"));
+            if (chooser.showOpenDialog(EntryEditor.this) == JFileChooser.APPROVE_OPTION) {
+                File selectedFile = chooser.getSelectedFile();
+                try {
+                    currentImageData = Files.readAllBytes(selectedFile.toPath());
+                    String fileName = selectedFile.getName().toLowerCase();
+                    if (fileName.endsWith(".jpg") || fileName.endsWith(".jpeg")) {
+                        currentImageType = "image/jpeg";
+                    } else if (fileName.endsWith(".png")) {
+                        currentImageType = "image/png";
+                    } else if (fileName.endsWith(".gif")) {
+                        currentImageType = "image/gif";
+                    } else if (fileName.endsWith(".bmp")) {
+                        currentImageType = "image/bmp";
+                    }
+                    BufferedImage img = ImageIO.read(selectedFile);
+                    if (img != null) {
+                        Image scaledImg = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH);
+                        imageLabel.setIcon(new ImageIcon(scaledImg));
+                    } else {
+                        JOptionPane.showMessageDialog(EntryEditor.this, "Invalid image file.", "Error", JOptionPane.ERROR_MESSAGE);
+                        currentImageData = null;
+                        currentImageType = null;
+                        imageLabel.setIcon(null);
+                    }
+                } catch (IOException ex) {
+                    JOptionPane.showMessageDialog(EntryEditor.this, "Failed to load image: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                    currentImageData = null;
+                    currentImageType = null;
+                    imageLabel.setIcon(null);
+                }
+            }
+        }
+    };
+
     private ActionListener saveListener = new ActionListener() {
         @Override
         public void actionPerformed(ActionEvent e) {
-            // CHANGED: Get the styled document
+            // Get the styled document
             StyledDocument styledContent = textPane.getStyledDocument();
 
             // Use plain text for emptiness check
@@ -220,15 +309,15 @@ public class EntryEditor extends JPanel {
             }
 
             String title = titleField.getText(); // Get custom title
-            String moodEmoji = ""; // NEW: Get selected emoji
+            String moodEmoji = ""; // Get selected emoji
             String selectedMood = (String) moodCombo.getSelectedItem();
             if (selectedMood != null && !selectedMood.isEmpty() && !selectedMood.equals("")) {
                 moodEmoji = selectedMood.substring(0, selectedMood.indexOf(" ")); // Extract emoji char
             }
             Date date = editingEntry != null ? editingEntry.getDate() : Calendar.getInstance().getTime();
 
-            // CHANGED: Pass the StyledDocument instead of plain text
-            editingEntry = new JournalEntry(date, styledContent, title, moodEmoji);
+            // NEW: Pass image data
+            editingEntry = new JournalEntry(date, styledContent, title, moodEmoji, currentImageData, currentImageType);
             ((JDialog) SwingUtilities.getWindowAncestor(EntryEditor.this)).dispose();
         }
     };
