@@ -15,6 +15,7 @@ import java.util.List;
 /**
  * Main application frame with entry list, new/edit/delete buttons, and search bar.
  * Aesthetic updates: Pastel purple background, pastel blue buttons, pastel yellow entry shades.
+ * NEW: Times New Roman font for all text components.
  */
 public class MainFrame extends JFrame {
     private JList<JournalEntry> entryList;
@@ -30,6 +31,10 @@ public class MainFrame extends JFrame {
     private static final Color PASTEL_BLUE = Color.decode("#B0E0E6");     // Powder Blue for buttons
     private static final Color PASTEL_YELLOW = Color.decode("#FFFFE0");   // Light Yellow for entries
     private static final Color DARK_TEXT = Color.decode("#4B0082");       // Indigo for title text
+
+    // NEW: Times New Roman font
+    private static final Font TIMES_NEW_ROMAN = new Font("Times New Roman", Font.PLAIN, 12);
+    private static final Font TIMES_NEW_ROMAN_BOLD = new Font("Times New Roman", Font.BOLD, 12);
 
     public MainFrame() {
         setTitle("VibeNote");
@@ -51,19 +56,23 @@ public class MainFrame extends JFrame {
         // Search panel at top
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         searchPanel.setBackground(PASTEL_PURPLE);
-        searchPanel.add(new JLabel("Search by Title: "));
+        JLabel searchLabel = new JLabel("Search by Title: ");
+        searchLabel.setForeground(DARK_TEXT);
+        searchLabel.setFont(TIMES_NEW_ROMAN_BOLD);
+        searchPanel.add(searchLabel);
         searchField = new JTextField(20);
+        searchField.setBackground(Color.WHITE);
+        searchField.setBorder(BorderFactory.createLineBorder(PASTEL_BLUE, 1));
+        searchField.setForeground(DARK_TEXT);
+        searchField.setFont(TIMES_NEW_ROMAN);
         clearSearchButton = new JButton("Clear");
         searchPanel.add(searchField);
         searchPanel.add(clearSearchButton);
         searchPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // Style search field
-        searchField.setBackground(Color.WHITE);
-        searchField.setBorder(BorderFactory.createLineBorder(PASTEL_BLUE, 1));
-
         // Style clear button to pastel blue
         styleButton(clearSearchButton);
+        clearSearchButton.setFont(TIMES_NEW_ROMAN);
 
         listModel = new DefaultListModel<>();
         fullListModel = new DefaultListModel<>();  // Full backup
@@ -99,6 +108,9 @@ public class MainFrame extends JFrame {
         styleButton(newButton);
         styleButton(editButton);
         styleButton(deleteButton);
+        newButton.setFont(TIMES_NEW_ROMAN);
+        editButton.setFont(TIMES_NEW_ROMAN);
+        deleteButton.setFont(TIMES_NEW_ROMAN);
 
         newButton.addActionListener(e -> newEntry());
         editButton.addActionListener(e -> editEntry());
@@ -136,13 +148,14 @@ public class MainFrame extends JFrame {
 
         clearSearchButton.addActionListener(e -> {
             searchField.setText("");
-            filterEntries();  // Clears filter
+            filterEntries();
         });
 
+        // FIXED: Make the frame visible
         setVisible(true);
     }
 
-    // Helper to style buttons with pastel blue
+    // Style buttons with pastel blue
     private void styleButton(JButton button) {
         button.setBackground(PASTEL_BLUE);
         button.setForeground(Color.BLACK);
@@ -240,7 +253,7 @@ public class MainFrame extends JFrame {
             setLayout(new BorderLayout()); // Use BorderLayout for the panel
             textLabel = new JLabel();
             textLabel.setForeground(DARK_TEXT); // Dark text for contrast
-            textLabel.setFont(textLabel.getFont().deriveFont(Font.BOLD, 14f)); // Slightly bigger/bolder
+            textLabel.setFont(new Font("Times New Roman", Font.BOLD, 14)); // FIXED: int size (no 'f')
             add(textLabel, BorderLayout.CENTER);
             setOpaque(true);
         }

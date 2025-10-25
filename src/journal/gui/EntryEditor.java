@@ -27,6 +27,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
  * mood emoji, and image support.
  * Extends JPanel for reusability.
  * Aesthetic updates: Pastel blue background, yellow accents, pastel pink buttons.
+ * NEW: Times New Roman font for all text components.
  */
 public class EntryEditor extends JPanel {
     private JTextPane textPane;
@@ -51,6 +52,10 @@ public class EntryEditor extends JPanel {
     private static final Color PASTEL_PINK = Color.decode("#FFB6C1");    // Pastel Pink for buttons
     private static final Color DARK_TEXT = Color.decode("#4B0082");      // Indigo for text contrast
 
+    // NEW: Times New Roman font
+    private static final Font TIMES_NEW_ROMAN = new Font("Times New Roman", Font.PLAIN, 12);
+    private static final Font TIMES_NEW_ROMAN_BOLD = new Font("Times New Roman", Font.BOLD, 12);
+
     // Basic mood emojis
     private static final String[] MOOD_EMOJIS = { "", "😊 Happy", "😢 Sad", "😡 Angry", "❤️ Love", "🔥 Excited",
             "😴 Tired", "🌟 Great", "🤔 Thoughtful" };
@@ -66,11 +71,13 @@ public class EntryEditor extends JPanel {
         titlePanel.setBackground(PASTEL_BLUE);
         JLabel titleLbl = new JLabel("Title: ");
         titleLbl.setForeground(DARK_TEXT);
+        titleLbl.setFont(TIMES_NEW_ROMAN_BOLD);
         titlePanel.add(titleLbl);
         titleField = new JTextField(40); // Wider for better UX
         titleField.setBackground(Color.WHITE);
         titleField.setBorder(BorderFactory.createLineBorder(PASTEL_YELLOW, 1));
         titleField.setForeground(DARK_TEXT);
+        titleField.setFont(TIMES_NEW_ROMAN);
         titlePanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10)); // Padding
         titlePanel.add(titleField);
 
@@ -80,11 +87,13 @@ public class EntryEditor extends JPanel {
         moodPanel.setBorder(BorderFactory.createEmptyBorder(0, 10, 5, 10));
         JLabel moodLbl = new JLabel("Mood: ");
         moodLbl.setForeground(DARK_TEXT);
+        moodLbl.setFont(TIMES_NEW_ROMAN_BOLD);
         moodPanel.add(moodLbl);
         moodCombo = new JComboBox<>(MOOD_EMOJIS);
         moodCombo.setBackground(Color.WHITE);
         moodCombo.setBorder(BorderFactory.createLineBorder(PASTEL_YELLOW, 1));
         moodCombo.setForeground(DARK_TEXT);
+        moodCombo.setFont(TIMES_NEW_ROMAN);
         moodPanel.add(moodCombo);
 
         // Sub-panel for toolbar + editor (to avoid overlap with title/mood)
@@ -114,6 +123,7 @@ public class EntryEditor extends JPanel {
         fontSizeCombo.setBackground(Color.WHITE);
         fontSizeCombo.setBorder(BorderFactory.createLineBorder(PASTEL_YELLOW, 1));
         fontSizeCombo.setForeground(DARK_TEXT);
+        fontSizeCombo.setFont(TIMES_NEW_ROMAN);
 
         // Style save button with pastel pink
         stylePinkButton(saveButton);
@@ -132,6 +142,7 @@ public class EntryEditor extends JPanel {
         toolbar.addSeparator();
         JLabel sizeLabel = new JLabel("Size:");
         sizeLabel.setForeground(DARK_TEXT);
+        sizeLabel.setFont(TIMES_NEW_ROMAN_BOLD);
         toolbar.add(sizeLabel);
         toolbar.add(fontSizeCombo);
         toolbar.addSeparator();
@@ -144,6 +155,7 @@ public class EntryEditor extends JPanel {
         textPane.setBackground(Color.WHITE);
         textPane.setBorder(BorderFactory.createLineBorder(PASTEL_YELLOW, 1));
         textPane.setForeground(DARK_TEXT);
+        textPane.setFont(TIMES_NEW_ROMAN);
         JScrollPane scrollPane = new JScrollPane(textPane);
         scrollPane.setBackground(PASTEL_BLUE);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
@@ -165,6 +177,7 @@ public class EntryEditor extends JPanel {
 
         addImageButton = new JButton("Add/Change Image");
         stylePinkButton(addImageButton);
+        addImageButton.setFont(TIMES_NEW_ROMAN);
         addImageButton.addActionListener(addImageListener);
         imagePanel.add(addImageButton, BorderLayout.SOUTH);
 
@@ -186,6 +199,7 @@ public class EntryEditor extends JPanel {
         button.setFocusPainted(false);
         button.setBorderPainted(false);
         button.setPreferredSize(new Dimension(80, 30)); // Consistent size
+        button.setFont(TIMES_NEW_ROMAN);
     }
 
     public JournalEntry showEditor(JournalEntry entry) {
