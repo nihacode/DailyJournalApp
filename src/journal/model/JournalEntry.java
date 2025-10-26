@@ -36,6 +36,10 @@ public class JournalEntry implements Serializable {
         return styledContent;
     }
 
+    public void setStyledContent(StyledDocument styledContent) {
+        this.styledContent = styledContent;
+    }
+
     public String getTitle() {
         return title;
     }
@@ -57,8 +61,16 @@ public class JournalEntry implements Serializable {
         return imageData;
     }
 
+    public void setImageData(byte[] imageData) {
+        this.imageData = imageData;
+    }
+
     public String getImageMimeType() {
         return imageMimeType;
+    }
+
+    public void setImageMimeType(String imageMimeType) {
+        this.imageMimeType = imageMimeType != null ? imageMimeType : "";
     }
 
     @Override

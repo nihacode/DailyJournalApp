@@ -1,3 +1,4 @@
+// EntryEditor.java
 package journal.gui;
 
 import journal.model.JournalEntry;
@@ -21,6 +22,7 @@ import java.util.Calendar;
 import java.util.Date;
 import javax.imageio.ImageIO;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import java.awt.Color;
 
 /**
  * Editor panel for new/edit entries with rich text formatting, custom title,
@@ -28,6 +30,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
  * Extends JPanel for reusability.
  * Aesthetic updates: Pastel blue background, yellow accents, pastel pink buttons.
  * NEW: Times New Roman font for all text components.
+ * FIXED: Changed moodCombo font to sans-serif for emoji visibility.
  */
 public class EntryEditor extends JPanel {
     private JTextPane textPane;
@@ -55,6 +58,8 @@ public class EntryEditor extends JPanel {
     // NEW: Times New Roman font
     private static final Font TIMES_NEW_ROMAN = new Font("Times New Roman", Font.PLAIN, 12);
     private static final Font TIMES_NEW_ROMAN_BOLD = new Font("Times New Roman", Font.BOLD, 12);
+    // FIXED: Sans-serif font for emoji support
+    private static final Font EMOJI_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 12);
 
     // Basic mood emojis
     private static final String[] MOOD_EMOJIS = { "", "😊 Happy", "😢 Sad", "😡 Angry", "❤️ Love", "🔥 Excited",
@@ -93,7 +98,7 @@ public class EntryEditor extends JPanel {
         moodCombo.setBackground(Color.WHITE);
         moodCombo.setBorder(BorderFactory.createLineBorder(PASTEL_YELLOW, 1));
         moodCombo.setForeground(DARK_TEXT);
-        moodCombo.setFont(TIMES_NEW_ROMAN);
+        moodCombo.setFont(EMOJI_FONT);  // FIXED: Use sans-serif for emoji visibility
         moodPanel.add(moodCombo);
 
         // Sub-panel for toolbar + editor (to avoid overlap with title/mood)
@@ -112,6 +117,13 @@ public class EntryEditor extends JPanel {
         colorButton = new JButton("Color");
         fontSizeCombo = new JComboBox<>(new Integer[] { 8, 10, 12, 14, 16, 18, 20, 24 });
         saveButton = new JButton("Save");
+
+        // Define action listeners first
+        ActionListener styleListener = createStyleListener();
+        ActionListener colorListener = createColorListener();
+        ActionListener fontSizeListener = createFontSizeListener();
+        ActionListener saveListener = createSaveListener();
+        ActionListener addImageListener = createAddImageListener();
 
         // Style toggle buttons and color button with pastel pink
         stylePinkButton(boldButton);
@@ -154,251 +166,257 @@ public class EntryEditor extends JPanel {
         textPane = new JTextPane();
         textPane.setBackground(Color.WHITE);
         textPane.setBorder(BorderFactory.createLineBorder(PASTEL_YELLOW, 1));
+        textPane.setFont(TIMES_NEW_ROMAN);  // Apply Times New Roman to editor
         textPane.setForeground(DARK_TEXT);
-        textPane.setFont(TIMES_NEW_ROMAN);
-        JScrollPane scrollPane = new JScrollPane(textPane);
-        scrollPane.setBackground(PASTEL_BLUE);
-        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        textPane.setEditable(true);
 
-        editorPanel.add(toolbar, BorderLayout.NORTH);
-        editorPanel.add(scrollPane, BorderLayout.CENTER);
-
-        // NEW: Image panel
+        // NEW: Image support panel
         JPanel imagePanel = new JPanel(new BorderLayout());
-        imagePanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        imagePanel.setBackground(PASTEL_YELLOW);
-
-        imageLabel = new JLabel();
-        imageLabel.setPreferredSize(new Dimension(200, 200));
+        imagePanel.setBackground(PASTEL_BLUE);
+        imagePanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        imageLabel = new JLabel("No image selected");
         imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        imageLabel.setVerticalAlignment(SwingConstants.CENTER);
-        imageLabel.setBorder(BorderFactory.createLineBorder(PASTEL_BLUE, 1));
-        imagePanel.add(imageLabel, BorderLayout.CENTER);
-
-        addImageButton = new JButton("Add/Change Image");
+        imageLabel.setFont(TIMES_NEW_ROMAN);
+        imageLabel.setForeground(DARK_TEXT);
+        addImageButton = new JButton("Add Image");
         stylePinkButton(addImageButton);
         addImageButton.setFont(TIMES_NEW_ROMAN);
         addImageButton.addActionListener(addImageListener);
+        imagePanel.add(imageLabel, BorderLayout.CENTER);
         imagePanel.add(addImageButton, BorderLayout.SOUTH);
 
-        // Stack title, mood, and editor vertically
+        // Editor scroll pane
+        JScrollPane editorScroll = new JScrollPane(textPane);
+        editorScroll.setBackground(PASTEL_BLUE);
+        editorScroll.setBorder(BorderFactory.createLineBorder(PASTEL_YELLOW, 1));
+
+        // Assemble editorPanel
+        editorPanel.add(toolbar, BorderLayout.NORTH);
+        editorPanel.add(editorScroll, BorderLayout.CENTER);
+        editorPanel.add(imagePanel, BorderLayout.SOUTH);
+
+        // Actually, add moodPanel to a north subpanel or use sequential adds carefully
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.setBackground(PASTEL_BLUE);
         topPanel.add(titlePanel, BorderLayout.NORTH);
         topPanel.add(moodPanel, BorderLayout.CENTER);
-
-        add(topPanel, BorderLayout.NORTH); // Title + Mood at top
-        add(editorPanel, BorderLayout.CENTER); // Editor below
-        add(imagePanel, BorderLayout.SOUTH); // Image at bottom
+        add(topPanel, BorderLayout.NORTH);
+        add(editorPanel, BorderLayout.CENTER);
     }
 
-    // Helper to style buttons with pastel pink
+    private ActionListener createStyleListener() {
+        return new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JToggleButton source = (JToggleButton) e.getSource();
+                int start = textPane.getSelectionStart();
+                int end = textPane.getSelectionEnd();
+                if (start == end) {
+                    end = start + 1;
+                }
+                StyledDocument doc = textPane.getStyledDocument();
+                Element charElement = doc.getCharacterElement(start);
+                AttributeSet currentAttrs = charElement.getAttributes();
+                SimpleAttributeSet attrs = new SimpleAttributeSet(currentAttrs);
+
+                if (source == boldButton) {
+                    StyleConstants.setBold(attrs, boldButton.isSelected());
+                } else if (source == italicButton) {
+                    StyleConstants.setItalic(attrs, italicButton.isSelected());
+                } else if (source == underlineButton) {
+                    StyleConstants.setUnderline(attrs, underlineButton.isSelected());
+                }
+
+                doc.setCharacterAttributes(start, end - start, attrs, false);
+            }
+        };
+    }
+
+    private ActionListener createColorListener() {
+        return new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                Color color = JColorChooser.showDialog(EntryEditor.this, "Choose Text Color", Color.BLACK);
+                if (color != null) {
+                    int start = textPane.getSelectionStart();
+                    int end = textPane.getSelectionEnd();
+                    if (start == end) {
+                        end = start + 1;
+                    }
+                    StyledDocument doc = textPane.getStyledDocument();
+                    Element charElement = doc.getCharacterElement(start);
+                    AttributeSet currentAttrs = charElement.getAttributes();
+                    SimpleAttributeSet attrs = new SimpleAttributeSet(currentAttrs);
+                    StyleConstants.setForeground(attrs, color);
+                    doc.setCharacterAttributes(start, end - start, attrs, false);
+                }
+            }
+        };
+    }
+
+    private ActionListener createFontSizeListener() {
+        return new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                Integer size = (Integer) fontSizeCombo.getSelectedItem();
+                if (size != null) {
+                    int start = textPane.getSelectionStart();
+                    int end = textPane.getSelectionEnd();
+                    if (start == end)
+                        end = start + 1;
+                    StyledDocument doc = textPane.getStyledDocument();
+                    Element charElement = doc.getCharacterElement(start);
+                    AttributeSet currentAttrs = charElement.getAttributes();
+                    SimpleAttributeSet attrs = new SimpleAttributeSet(currentAttrs);
+                    StyleConstants.setFontSize(attrs, size);
+                    doc.setCharacterAttributes(start, end - start, attrs, false);
+                }
+            }
+        };
+    }
+
+    private ActionListener createSaveListener() {
+        return new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                // Get the styled document
+                StyledDocument styledContent = textPane.getStyledDocument();
+
+                // Use plain text for emptiness check
+                String plainContent = "";
+                try {
+                    plainContent = styledContent.getText(0, styledContent.getLength());
+                } catch (Exception ex) {
+                    // Should not happen in normal use
+                }
+
+                if (plainContent.trim().isEmpty()) {
+                    JOptionPane.showMessageDialog(EntryEditor.this, "Entry cannot be empty!", "Error",
+                            JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                String title = titleField.getText(); // Get custom title
+                String moodEmoji = ""; // Get selected emoji
+                String selectedMood = (String) moodCombo.getSelectedItem();
+                if (selectedMood != null && !selectedMood.isEmpty() && !selectedMood.equals("")) {
+                    moodEmoji = selectedMood.substring(0, selectedMood.indexOf(" ")); // Extract emoji char
+                }
+                Date date = editingEntry != null ? editingEntry.getDate() : Calendar.getInstance().getTime();
+
+                // NEW: Pass image data if editing
+                if (editingEntry != null) {
+                    editingEntry.setTitle(title);
+                    editingEntry.setMoodEmoji(moodEmoji);
+                    editingEntry.setStyledContent(styledContent);  // Update content
+                    editingEntry.setImageData(currentImageData);
+                    editingEntry.setImageMimeType(currentImageType);
+                } else {
+                    // NEW: Create new entry with image data
+                    editingEntry = new JournalEntry(date, styledContent, title, moodEmoji, currentImageData, currentImageType);
+                }
+                ((JDialog) SwingUtilities.getWindowAncestor(EntryEditor.this)).dispose();
+            }
+        };
+    }
+
+    private ActionListener createAddImageListener() {
+        return new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JFileChooser chooser = new JFileChooser();
+                chooser.setFileFilter(new FileNameExtensionFilter("Image Files", "jpg", "jpeg", "png", "gif", "bmp"));
+                if (chooser.showOpenDialog(EntryEditor.this) == JFileChooser.APPROVE_OPTION) {
+                    File selectedFile = chooser.getSelectedFile();
+                    try {
+                        currentImageData = Files.readAllBytes(selectedFile.toPath());
+                        String fileName = selectedFile.getName().toLowerCase();
+                        if (fileName.endsWith(".jpg") || fileName.endsWith(".jpeg")) {
+                            currentImageType = "image/jpeg";
+                        } else if (fileName.endsWith(".png")) {
+                            currentImageType = "image/png";
+                        } else if (fileName.endsWith(".gif")) {
+                            currentImageType = "image/gif";
+                        } else if (fileName.endsWith(".bmp")) {
+                            currentImageType = "image/bmp";
+                        }
+                        BufferedImage img = ImageIO.read(selectedFile);
+                        if (img != null) {
+                            Image scaledImg = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH);
+                            imageLabel.setIcon(new ImageIcon(scaledImg));
+                            imageLabel.setText("");  // Hide text when image shown
+                        } else {
+                            JOptionPane.showMessageDialog(EntryEditor.this, "Invalid image file.", "Error", JOptionPane.ERROR_MESSAGE);
+                            currentImageData = null;
+                            currentImageType = null;
+                            imageLabel.setIcon(null);
+                            imageLabel.setText("No image selected");
+                        }
+                    } catch (IOException ex) {
+                        JOptionPane.showMessageDialog(EntryEditor.this, "Failed to load image: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                        currentImageData = null;
+                        currentImageType = null;
+                        imageLabel.setIcon(null);
+                        imageLabel.setText("No image selected");
+                    }
+                }
+            }
+        };
+    }
+
+    // Helper to style pink buttons
     private void stylePinkButton(AbstractButton button) {
         button.setBackground(PASTEL_PINK);
         button.setForeground(Color.BLACK);
         button.setFocusPainted(false);
         button.setBorderPainted(false);
-        button.setPreferredSize(new Dimension(80, 30)); // Consistent size
-        button.setFont(TIMES_NEW_ROMAN);
     }
 
+    // Public method to show as dialog and return edited entry
     public JournalEntry showEditor(JournalEntry entry) {
         editingEntry = entry;
-        currentImageData = null;
-        currentImageType = null;
         if (entry != null) {
-            titleField.setText(entry.getTitle()); // Load existing title
-            // Use setDocument to load the StyledDocument
-            textPane.setDocument(entry.getStyledContent());
-
-            // Load mood emoji
+            titleField.setText(entry.getTitle());
+            // Set mood - find matching item
             String emoji = entry.getMoodEmoji();
-            moodCombo.setSelectedItem(emoji.isEmpty() ? "" : emoji + " " + getMoodLabel(emoji)); // Match display
-
-            // NEW: Load image if present
-            byte[] imgData = entry.getImageData();
-            if (imgData != null) {
+            for (int i = 0; i < MOOD_EMOJIS.length; i++) {
+                if (MOOD_EMOJIS[i].startsWith(emoji)) {
+                    moodCombo.setSelectedIndex(i);
+                    break;
+                }
+            }
+            // Load styled content
+            textPane.setStyledDocument(entry.getStyledContent());
+            // Load image if present
+            if (entry.getImageData() != null && entry.getImageMimeType() != null) {
                 try {
-                    ByteArrayInputStream bais = new ByteArrayInputStream(imgData);
+                    ByteArrayInputStream bais = new ByteArrayInputStream(entry.getImageData());
                     BufferedImage img = ImageIO.read(bais);
                     if (img != null) {
                         Image scaledImg = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH);
                         imageLabel.setIcon(new ImageIcon(scaledImg));
-                        currentImageData = imgData;
+                        imageLabel.setText("");
+                        currentImageData = entry.getImageData();
                         currentImageType = entry.getImageMimeType();
                     }
                 } catch (IOException ex) {
-                    JOptionPane.showMessageDialog(this, "Failed to load image: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "Failed to load embedded image.", "Warning", JOptionPane.WARNING_MESSAGE);
                 }
             }
         } else {
-            titleField.setText(""); // Clear for new
-            // Create a new DefaultStyledDocument for new entry
-            textPane.setDocument(new DefaultStyledDocument()); // <-- Used here
-            moodCombo.setSelectedIndex(0); // Default: None
-            imageLabel.setIcon(null); // No image
+            textPane.setText("");  // Clear for new
+            imageLabel.setIcon(null);
+            imageLabel.setText("No image selected");
+            currentImageData = null;
+            currentImageType = null;
         }
-        // ...
+
         JDialog dialog = new JDialog(parentFrame, entry != null ? "Edit Entry" : "New Entry", true);
-        dialog.setSize(600, 650); // Taller for image
-        dialog.setLocationRelativeTo(parentFrame);
-        dialog.getContentPane().setBackground(PASTEL_BLUE); // Dialog background
         dialog.setContentPane(this);
-        
-        // Set Nimbus look and feel for aesthetics (consistent with other dialogs)
-        try {
-            UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        SwingUtilities.updateComponentTreeUI(dialog);
-        
+        dialog.setSize(600, 500);
+        dialog.setLocationRelativeTo(parentFrame);
         dialog.setVisible(true);
-        return editingEntry; // Updated if saved
+
+        return editingEntry;
     }
-
-    // Helper to get label from emoji (for pre-fill)
-    private String getMoodLabel(String emoji) {
-        for (String mood : MOOD_EMOJIS) {
-            if (mood.startsWith(emoji)) {
-                return mood.substring(emoji.length() + 1); // e.g., "Happy"
-            }
-        }
-        return "";
-    }
-
-    private ActionListener styleListener = new ActionListener() {
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            int start = textPane.getSelectionStart();
-            int end = textPane.getSelectionEnd();
-            if (start == end) {
-                end = start + 1;
-            }
-            StyledDocument doc = textPane.getStyledDocument();
-            Element charElement = doc.getCharacterElement(start);
-            AttributeSet currentAttrs = charElement.getAttributes();
-            SimpleAttributeSet attrs = new SimpleAttributeSet(currentAttrs);
-            if (e.getSource() == boldButton) {
-                StyleConstants.setBold(attrs, boldButton.isSelected());
-            } else if (e.getSource() == italicButton) {
-                StyleConstants.setItalic(attrs, italicButton.isSelected());
-            } else if (e.getSource() == underlineButton) {
-                StyleConstants.setUnderline(attrs, underlineButton.isSelected());
-            }
-            doc.setCharacterAttributes(start, end - start, attrs, false);
-        }
-    };
-
-    private ActionListener colorListener = new ActionListener() {
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            Color color = JColorChooser.showDialog(EntryEditor.this, "Choose Text Color", Color.BLACK);
-            if (color != null) {
-                int start = textPane.getSelectionStart();
-                int end = textPane.getSelectionEnd();
-                if (start == end)
-                    end = start + 1;
-                StyledDocument doc = textPane.getStyledDocument();
-                Element charElement = doc.getCharacterElement(start);
-                AttributeSet currentAttrs = charElement.getAttributes();
-                SimpleAttributeSet attrs = new SimpleAttributeSet(currentAttrs);
-                StyleConstants.setForeground(attrs, color);
-                doc.setCharacterAttributes(start, end - start, attrs, false);
-            }
-        }
-    };
-
-    private ActionListener fontSizeListener = new ActionListener() {
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            Integer size = (Integer) fontSizeCombo.getSelectedItem();
-            if (size != null) {
-                int start = textPane.getSelectionStart();
-                int end = textPane.getSelectionEnd();
-                if (start == end)
-                    end = start + 1;
-                StyledDocument doc = textPane.getStyledDocument();
-                Element charElement = doc.getCharacterElement(start);
-                AttributeSet currentAttrs = charElement.getAttributes();
-                SimpleAttributeSet attrs = new SimpleAttributeSet(currentAttrs);
-                StyleConstants.setFontSize(attrs, size);
-                doc.setCharacterAttributes(start, end - start, attrs, false);
-            }
-        }
-    };
-
-    // NEW: Image selection listener
-    private ActionListener addImageListener = new ActionListener() {
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            JFileChooser chooser = new JFileChooser();
-            chooser.setFileFilter(new FileNameExtensionFilter("Image Files", "jpg", "jpeg", "png", "gif", "bmp"));
-            if (chooser.showOpenDialog(EntryEditor.this) == JFileChooser.APPROVE_OPTION) {
-                File selectedFile = chooser.getSelectedFile();
-                try {
-                    currentImageData = Files.readAllBytes(selectedFile.toPath());
-                    String fileName = selectedFile.getName().toLowerCase();
-                    if (fileName.endsWith(".jpg") || fileName.endsWith(".jpeg")) {
-                        currentImageType = "image/jpeg";
-                    } else if (fileName.endsWith(".png")) {
-                        currentImageType = "image/png";
-                    } else if (fileName.endsWith(".gif")) {
-                        currentImageType = "image/gif";
-                    } else if (fileName.endsWith(".bmp")) {
-                        currentImageType = "image/bmp";
-                    }
-                    BufferedImage img = ImageIO.read(selectedFile);
-                    if (img != null) {
-                        Image scaledImg = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH);
-                        imageLabel.setIcon(new ImageIcon(scaledImg));
-                    } else {
-                        JOptionPane.showMessageDialog(EntryEditor.this, "Invalid image file.", "Error", JOptionPane.ERROR_MESSAGE);
-                        currentImageData = null;
-                        currentImageType = null;
-                        imageLabel.setIcon(null);
-                    }
-                } catch (IOException ex) {
-                    JOptionPane.showMessageDialog(EntryEditor.this, "Failed to load image: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-                    currentImageData = null;
-                    currentImageType = null;
-                    imageLabel.setIcon(null);
-                }
-            }
-        }
-    };
-
-    private ActionListener saveListener = new ActionListener() {
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            // Get the styled document
-            StyledDocument styledContent = textPane.getStyledDocument();
-
-            // Use plain text for emptiness check
-            String plainContent = "";
-            try {
-                plainContent = styledContent.getText(0, styledContent.getLength());
-            } catch (Exception ex) {
-                // Should not happen in normal use
-            }
-
-            if (plainContent.trim().isEmpty()) {
-                JOptionPane.showMessageDialog(EntryEditor.this, "Entry cannot be empty!", "Error",
-                        JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-
-            String title = titleField.getText(); // Get custom title
-            String moodEmoji = ""; // Get selected emoji
-            String selectedMood = (String) moodCombo.getSelectedItem();
-            if (selectedMood != null && !selectedMood.isEmpty() && !selectedMood.equals("")) {
-                moodEmoji = selectedMood.substring(0, selectedMood.indexOf(" ")); // Extract emoji char
-            }
-            Date date = editingEntry != null ? editingEntry.getDate() : Calendar.getInstance().getTime();
-
-            // NEW: Pass image data
-            editingEntry = new JournalEntry(date, styledContent, title, moodEmoji, currentImageData, currentImageType);
-            ((JDialog) SwingUtilities.getWindowAncestor(EntryEditor.this)).dispose();
-        }
-    };
 }

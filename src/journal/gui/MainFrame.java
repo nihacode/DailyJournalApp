@@ -1,3 +1,4 @@
+// MainFrame.java
 package journal.gui;
 
 import journal.model.JournalEntry;
@@ -21,6 +22,7 @@ import java.util.List;
  * UPDATED: Increased padding and cell height for visible spacing between entries.
  * FIXED: Further increased external padding in EntryRenderer for more separation between yellow boxes,
  *        ensuring tiled background is visible in larger gaps (e.g., box1 [space with pattern] box2).
+ * FIXED: Separated emoji display in EntryRenderer to use emoji-supporting font, ensuring visibility.
  */
 public class MainFrame extends JFrame {
     private JList<JournalEntry> entryList;
@@ -39,6 +41,8 @@ public class MainFrame extends JFrame {
     // NEW: Times New Roman font
     private static final Font TIMES_NEW_ROMAN = new Font("Times New Roman", Font.PLAIN, 18);
     private static final Font TIMES_NEW_ROMAN_BOLD = new Font("Times New Roman", Font.BOLD, 18);
+    // NEW: Emoji-supporting font (cross-platform fallback)
+    private static final Font EMOJI_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 16);
 
     public MainFrame() {
         setTitle("VibeNote");
@@ -252,7 +256,8 @@ public class MainFrame extends JFrame {
     // --- UPDATED EntryRenderer CLASS ---
     private static class EntryRenderer extends JPanel implements ListCellRenderer<JournalEntry> {
         private JPanel contentPanel;
-        private JLabel textLabel;
+        private JLabel emojiLabel;
+        private JLabel titleDateLabel;
         // UPDATED: Increased internal padding for more space around text (top, left, bottom, right)
         private Border marginBorder = BorderFactory.createEmptyBorder(15, 20, 15, 20);
         private Border lineBorder = BorderFactory.createLineBorder(Color.GRAY, 2);
@@ -261,16 +266,22 @@ public class MainFrame extends JFrame {
             setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
             setOpaque(false);  // Transparent to show tiled background in gaps
 
-            contentPanel = new JPanel(new BorderLayout());
+            contentPanel = new JPanel(new BorderLayout(10, 0));
             contentPanel.setBorder(BorderFactory.createCompoundBorder(lineBorder, marginBorder));
             // Start with transparent (non-selected default)
             contentPanel.setOpaque(false);
 
-            textLabel = new JLabel();
-            textLabel.setForeground(DARK_TEXT); // Dark text for contrast
-            textLabel.setFont(new Font("Times New Roman", Font.BOLD, 14));
-            textLabel.setOpaque(false); // Transparent background for text
-            contentPanel.add(textLabel, BorderLayout.CENTER);
+            emojiLabel = new JLabel();
+            emojiLabel.setOpaque(false);
+            emojiLabel.setFont(EMOJI_FONT);  // Emoji-specific font for visibility
+
+            titleDateLabel = new JLabel();
+            titleDateLabel.setForeground(DARK_TEXT); // Dark text for contrast
+            titleDateLabel.setFont(new Font("Times New Roman", Font.BOLD, 14));
+            titleDateLabel.setOpaque(false); // Transparent background for text
+
+            contentPanel.add(emojiLabel, BorderLayout.WEST);
+            contentPanel.add(titleDateLabel, BorderLayout.CENTER);
 
             // Add vertical glues for centering and transparent spacing
             add(Box.createVerticalGlue());
@@ -280,8 +291,11 @@ public class MainFrame extends JFrame {
 
         @Override
         public Component getListCellRendererComponent(JList<? extends JournalEntry> list, JournalEntry value, int index, boolean isSelected, boolean cellHasFocus) {
-            // 1. Set text
-            textLabel.setText(value.toString()); // Uses toString() which includes emoji
+            // 1. Extract emoji and rest
+            String emoji = value.getMoodEmoji();
+            String rest = value.getTitle() + " - " + value.getDate().toString();
+            emojiLabel.setText(emoji.isEmpty() ? "" : emoji);
+            titleDateLabel.setText(rest);
 
             // 2. Handle backgrounds: Transparent for non-selected, solid blue for selected
             if (isSelected) {
@@ -290,7 +304,7 @@ public class MainFrame extends JFrame {
             } else {
                 contentPanel.setOpaque(false); // Non-selected: Fully transparent to show tiled background
             }
-            // Text label remains transparent in both cases
+            // Labels remain transparent in both cases
 
             return this;
         }
